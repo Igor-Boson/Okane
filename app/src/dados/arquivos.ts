@@ -33,11 +33,11 @@ export async function exportarArquivo() {
 
 /** Gastos em CSV pra abrir em planilha (separador ; e vírgula decimal, como o Excel brasileiro gosta). */
 export async function exportarCSV() {
-  const linhas = [['data', 'descrição', 'categoria', 'valor', 'valeu a pena'].join(';')];
+  const linhas = [['data', 'descrição', 'categoria', 'valor', 'pagamento', 'valeu a pena'].join(';')];
   const esc = (s: string) => (/[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
   for (const g of [...estado.gastos].sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : a.criadoEm - b.criadoEm))) {
     const c = estado.categoria(g.categoriaId);
-    linhas.push([g.data, esc(g.descricao), esc(c.nome), centavosParaTexto(g.valor), g.valeu === null ? '' : g.valeu ? 'sim' : 'não'].join(';'));
+    linhas.push([g.data, esc(g.descricao), esc(c.nome), centavosParaTexto(g.valor), g.credito ? 'crédito' : 'débito/pix', g.valeu === null ? '' : g.valeu ? 'sim' : 'não'].join(';'));
   }
   return entregar(`okane-gastos-${hojeISO()}.csv`, '﻿' + linhas.join('\n'), 'text/csv');
 }

@@ -31,7 +31,7 @@ export async function registrar(categoriaId: string, valor?: Centavos, descricao
 
   if (vezes) {
     const parcela = Math.round(v / vezes);
-    const g = await estado.adicionarGasto({ data, valor: parcela, descricao: `${d} (1/${vezes})`, categoriaId });
+    const g = await estado.adicionarGasto({ data, valor: parcela, descricao: `${d} (1/${vezes})`, categoriaId, credito: true });
     const parcelaId = novoId();
     await estado.salvarParcela({ id: parcelaId, nome: d, valor: parcela, primeiroMes: somarMeses(mesDe(data), 1), total: vezes - 1 });
     ui.abrir({ tipo: 'reflexao', gastoId: g.id, volta: voltando, parcelado: { vezes, total: v, parcelaId } });

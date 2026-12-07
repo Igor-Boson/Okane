@@ -24,6 +24,8 @@ export interface Gasto {
   /** Momento em que foi registrado (ms desde 1970). Usado pra sugestão por horário. */
   criadoEm: number;
   alteradoEm?: number;
+  /** Pago no cartão de crédito. Conta na semana igual débito; serve pra somar a fatura (dominio/cartao.ts). */
+  credito?: boolean;
 }
 
 export interface DiaSemGasto {

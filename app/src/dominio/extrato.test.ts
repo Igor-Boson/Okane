@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chaveLancamento, conferir, lerData, lerExtrato, lerValor, limparDescricao } from './extrato';
+import { chaveLancamento, conferir, ehPagamentoDeFatura, lerData, lerExtrato, lerExtratoCompleto, lerValor, limparDescricao } from './extrato';
 import type { Gasto } from './tipos';
 
 describe('leitura de datas e valores', () => {
@@ -109,5 +109,16 @@ describe('limparDescricao', () => {
     ['iFood', 'iFood'],
   ])('%s', (entrada, saida) => {
     expect(limparDescricao(entrada)).toBe(saida);
+  });
+});
+
+describe('cartão de crédito no extrato', () => {
+  it('separa o pagamento da fatura do cartão (não é gasto novo)', () => {
+    const csv = ['Data;Descrição;Valor', '05/01/2027;PAGTO FATURA CARTAO;-520,00', '06/01/2027;Pagamento de fatura;-80,00', '06/01/2027;Pix enviado - Padaria;-14,00', '07/01/2027;Boleto Claro;-60,00'].join('\n');
+    const r = lerExtratoCompleto(csv);
+    expect(r.saidas.map(l => l.descricao)).toEqual(['Pix enviado - Padaria', 'Boleto Claro']);
+    expect(r.pagamentosFatura.map(l => l.valor)).toEqual([52000, 8000]);
+    expect(ehPagamentoDeFatura('Compra cartão - Padaria')).toBe(false);
+    expect(ehPagamentoDeFatura('PAG FAT CARTAO NUBANK')).toBe(true);
   });
 });

@@ -224,6 +224,16 @@
       </div>
 
       <div class="bloco">
+        <h3>💳 Cartão de crédito</h3>
+        <p class="nota">Compra no crédito conta na semana igual débito. Com o dia do fechamento, eu somo quanto vai vir em cada fatura (com as parcelas do plano) e mostro em Gastos.</p>
+        <label class="campo"><span>A fatura fecha no dia</span>
+          <input class="entrada" id="aj-fechamento" type="number" inputmode="numeric" min="1" max="31" placeholder="ex.: 29" value={estado.ajustes.fechamentoCartao ?? ''}
+            onchange={e => { const n = Math.round(Number((e.currentTarget as HTMLInputElement).value)); void estado.ajustar({ fechamentoCartao: n >= 1 && n <= 31 ? n : null }); }} />
+        </label>
+        <p class="nota">Compra feita no dia do fechamento já vai pra fatura seguinte.</p>
+      </div>
+
+      <div class="bloco">
         <h3>⏱️ Custo em horas de trabalho</h3>
         <p class="nota">Mostra, depois de cada gasto, quanto tempo do seu trabalho ele custou. Deixe 0 pra desligar.</p>
         <label class="campo"><span>Horas trabalhadas por mês</span>
