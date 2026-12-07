@@ -28,6 +28,8 @@ export interface Ajustes {
   extratoIgnorados: string[];
   /** Modo discreto: troca os valores por "R$ •••" pra mostrar o app pra alguém. */
   esconderValores: boolean;
+  /** Dia do mês em que a fatura do cartão fecha (1–31). null = ainda não informado. */
+  fechamentoCartao: number | null;
 }
 
 export const AJUSTES_PADRAO: Ajustes = {
@@ -45,6 +47,7 @@ export const AJUSTES_PADRAO: Ajustes = {
   semInstalar: false,
   extratoIgnorados: [],
   esconderValores: false,
+  fechamentoCartao: null,
 };
 
 interface LinhaAjustes { chave: string; valor: Ajustes }

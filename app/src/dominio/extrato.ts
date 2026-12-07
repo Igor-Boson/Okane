@@ -101,10 +101,19 @@ function lerCSV(texto: string): { linhas: { data: DataISO; valor: number; descri
   return { linhas: out, cartao };
 }
 
-const NAO_E_GASTO = ['pagamento de fatura', 'pagamento recebido', 'transferencia recebida', 'pix recebido', 'resgate', 'aplicacao', 'estorno', 'rendimento', 'salario', 'credito em conta', 'pagamento efetuado'];
+/** Pagamento da fatura do cartão na conta corrente: não é gasto novo (as compras já foram registradas no dia). */
+const PAGAMENTO_FATURA = /\b(pagamento|pagto|pgto|pag)\b\.?\s*(de |da |do )?(fatura|fat)\b|\bfatura\b.{0,20}\bcart|\bcartao\b.{0,20}\bfatura\b/;
+export const ehPagamentoDeFatura = (descricao: string) => PAGAMENTO_FATURA.test(normalizar(descricao));
+
+const NAO_E_GASTO = ['pagamento recebido', 'transferencia recebida', 'pix recebido', 'resgate', 'aplicacao', 'estorno', 'rendimento', 'salario', 'credito em conta', 'pagamento efetuado'];
 
 /** Lê o arquivo do banco e devolve só as saídas (gastos), com valor positivo. */
 export function lerExtrato(texto: string): Lancamento[] {
+  return lerExtratoCompleto(texto).saidas;
+}
+
+/** Como lerExtrato, mas separa os pagamentos de fatura do cartão (que não são gasto novo). */
+export function lerExtratoCompleto(texto: string): { saidas: Lancamento[]; pagamentosFatura: Lancamento[] } {
   const ehOFX = /<OFX>|<STMTTRN>/i.test(texto);
   let brutos: { data: DataISO; valor: number; descricao: string }[];
   let saidaPositiva = false;
@@ -119,10 +128,14 @@ export function lerExtrato(texto: string): Lancamento[] {
       saidaPositiva = pos > brutos.length * 0.7;
     }
   }
-  return brutos
+  const todas = brutos
     .filter(b => (saidaPositiva ? b.valor > 0 : b.valor < 0))
     .map(b => ({ data: b.data, valor: Math.abs(b.valor), descricao: b.descricao }))
     .filter(b => !NAO_E_GASTO.some(p => normalizar(b.descricao).includes(p)));
+  return {
+    saidas: todas.filter(b => !ehPagamentoDeFatura(b.descricao)),
+    pagamentosFatura: todas.filter(b => ehPagamentoDeFatura(b.descricao)),
+  };
 }
 
 export const chaveLancamento = (l: Lancamento) => `${l.data}|${l.valor}|${normalizar(l.descricao)}`;

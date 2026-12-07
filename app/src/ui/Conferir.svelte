@@ -1,13 +1,14 @@
 <script lang="ts">
   import { estado } from '../dados/estado.svelte';
-  import { rotuloDia } from '../dominio/datas';
+  import { diaMes, rotuloDia } from '../dominio/datas';
   import { brl } from './dinheiro';
-  import { chaveLancamento, conferir, lerExtrato, limparDescricao, type Lancamento } from '../dominio/extrato';
+  import { chaveLancamento, conferir, lerExtratoCompleto, limparDescricao, type Lancamento } from '../dominio/extrato';
   import { categoriaPelaDescricao } from '../dominio/sugestao';
   import Pet from './Pet.svelte';
   import { ui } from './ui.svelte';
 
   let lancamentos = $state.raw<Lancamento[] | null>(null);
+  let pagamentosFatura = $state.raw<Lancamento[]>([]);
   let nomeArquivo = $state('');
   let erro = $state<string | null>(null);
   let escolhas = $state<Record<string, string>>({});
@@ -32,7 +33,9 @@
     if (!f) return;
     nomeArquivo = f.name;
     try {
-      const lidos = lerExtrato(await f.text());
+      const completo = lerExtratoCompleto(await f.text());
+      const lidos = completo.saidas;
+      pagamentosFatura = completo.pagamentosFatura;
       if (!lidos.length) throw new Error('Não achei saídas nesse arquivo. Ele precisa ser OFX ou CSV exportado do app do banco.');
       lancamentos = lidos;
     } catch (err) {
@@ -79,6 +82,9 @@
           </div>
         </div>
         <p class="nota">{nomeArquivo} · {r.total} saídas desde que você começou · {r.encontrados} batem com seus registros.</p>
+        {#each pagamentosFatura.filter(l => l.data >= inicio) as l (chaveLancamento(l))}
+          <p class="nota">💳 Pagamento do cartão: <b>{brl(l.valor)}</b> em {diaMes(l.data)}. Não precisa registrar: as compras do cartão já estão nos seus gastos.</p>
+        {/each}
 
         {#if r.faltando.length}
           <div class="rotulo">Faltou registrar ({r.faltando.length})</div>

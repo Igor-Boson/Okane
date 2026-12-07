@@ -2,7 +2,8 @@
   import { urlPet } from '../imagens';
   import { onDestroy, onMount, untrack } from 'svelte';
   import { estado } from '../../dados/estado.svelte';
-  import { periodoSemana, rotuloDia, segundaDaSemana } from '../../dominio/datas';
+  import { faturaDaCompra } from '../../dominio/cartao';
+  import { diaMes, periodoSemana, rotuloDia, segundaDaSemana } from '../../dominio/datas';
   import { brl, brl0, escondendo } from '../dinheiro';
   import { fala } from '../../dominio/falas';
   import { minutosDeTrabalho, textoTempoDeTrabalho } from '../../dominio/orcamento';
@@ -28,6 +29,15 @@
   const imagem = imagemDoPet(estado.fome, estado.humor, voltando || primeiro);
   let frase = $state(fala(voltando ? 'volta' : primeiro ? 'primeiro' : grande ? 'grande' : 'registro', tom, { v: brl0(valorRef), pct }));
   let respondido = $state<boolean | null>(g?.valeu ?? null);
+
+  // pagamento (cartão): muda depois de registrado, então lê o gasto atual
+  const credito = $derived(!!estado.gastos.find(x => x.id === gastoId)?.credito);
+  const diaFecha = $derived(estado.ajustes.fechamentoCartao);
+  const fatura = $derived(credito && diaFecha && g ? faturaDaCompra(estado.dados, g.data, diaFecha) : null);
+
+  async function pagarCom(c: boolean) {
+    if (g) await estado.alterarGasto(g.id, { credito: c });
+  }
 
   const DURACAO = 7000;
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -88,6 +98,21 @@
       {/if}
       {#if minutos && !escondendo()}<span class="linha">⏱️ ≈ {textoTempoDeTrabalho(minutos)} do teu trabalho.</span>{/if}
     </div>
+    {#if !parc}
+      <div class="pagto">
+        <span class="q">Pagou como?</span>
+        <div class="seg">
+          <button type="button" class:on={!credito} onclick={() => pagarCom(false)}>Débito ou Pix</button>
+          <button type="button" class="cred" class:on={credito} onclick={() => pagarCom(true)}>💳 Crédito</button>
+        </div>
+      </div>
+    {/if}
+    {#if credito}
+      <p class="cartao-nota">
+        {#if fatura}💳 {fatura.fecha > estado.hoje ? 'Vai pra' : 'Foi pra'} fatura que fecha {diaMes(fatura.fecha)}: ≈ <b>{brl0(fatura.total)}</b> até agora{fatura.totalParcelas ? ', com as parcelas' : ''}. Na semana, conta igual débito.
+        {:else}💳 Anotado no cartão. Na semana, conta igual débito. Diga em Ajustes que dia a fatura fecha pra eu somar a fatura.{/if}
+      </p>
+    {/if}
     <div class="fala"><img src={urlPet(imagem)} alt="" /><p>{frase}</p></div>
     {#if !cat.essencial && respondido === null}
       <div class="valeu">
@@ -112,6 +137,13 @@
   .q { flex: 1; font-weight: 600; }
   .vb { height: 44px; min-width: 54px; padding: 0 12px; border-radius: 14px; background: var(--surface-2); font-size: 20px; }
   .pular { font-size: 13px; font-weight: 600; color: var(--muted); background: transparent; }
+  .pagto { display: grid; gap: 6px; }
+  .pagto .q { font-weight: 600; font-size: 14px; }
+  .pagto .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .pagto .seg button { height: 36px; }
+  .pagto .seg button.cred.on { background: var(--gold-soft); color: var(--gold); }
+  .cartao-nota { font-size: 13px; line-height: 1.4; color: var(--gold); background: var(--gold-soft); border-radius: 12px; padding: 8px 10px; }
+  .cartao-nota b { color: inherit; }
   .tempo { height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
   .tempo span { display: block; height: 100%; background: var(--gold-fill); transform-origin: left; }
 </style>

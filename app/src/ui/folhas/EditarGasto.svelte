@@ -12,13 +12,14 @@
   let categoriaId = $state(g?.categoriaId ?? '');
   let data = $state(g?.data ?? estado.hoje);
   let valeu = $state<boolean | null>(g?.valeu ?? null);
+  let credito = $state(!!g?.credito);
   const cat = $derived(estado.categoria(categoriaId));
   const centavos = $derived(paraCentavos(valor));
   const categorias = $derived([...estado.categoriasAtivas, ...(g && estado.categoria(g.categoriaId).arquivada ? [estado.categoria(g.categoriaId)] : [])]);
 
   async function salvar() {
     if (!g || !centavos) return;
-    await estado.alterarGasto(g.id, { valor: centavos, descricao: descricao.trim() || cat.nome, categoriaId, data, valeu: cat.essencial ? g.valeu : valeu });
+    await estado.alterarGasto(g.id, { valor: centavos, descricao: descricao.trim() || cat.nome, categoriaId, data, credito, valeu: cat.essencial ? g.valeu : valeu });
     ui.fechar();
     ui.avisar('Gasto atualizado');
   }
@@ -45,6 +46,12 @@
       <label class="campo"><span>Data</span>
         <input class="entrada" id="ed-data" type="date" bind:value={data} max={estado.hoje} min={estado.ajustes.inicio ?? undefined} />
       </label>
+    </div>
+    <div class="campo"><span>Como pagou</span>
+      <div class="seg pagto">
+        <button type="button" class:on={!credito} onclick={() => (credito = false)}>Débito ou Pix</button>
+        <button type="button" class:on={credito} onclick={() => (credito = true)}>💳 Crédito</button>
+      </div>
     </div>
     <label class="campo"><span>Descrição</span>
       <input class="entrada" id="ed-desc" type="text" bind:value={descricao} autocomplete="off" />
@@ -73,4 +80,5 @@
 <style>
   .duas { display: grid; grid-template-columns: 1fr 1.2fr; gap: 10px; }
   .seg { flex-wrap: wrap; }
+  .pagto { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
 </style>
