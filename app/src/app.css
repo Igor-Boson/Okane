@@ -91,8 +91,19 @@ p { margin: 0; }
 .marca .kana { font-family: var(--f-kana); font-weight: 700; font-size: 17px; color: var(--gold-fill); }
 .marca .nome { font-family: var(--f-display); font-weight: 800; font-size: 19px; letter-spacing: -.01em; }
 .marca .previa { font-size: 11px; font-weight: 700; color: var(--hero-ink); background: rgba(255,255,255,.12); border-radius: 99px; padding: 2px 8px; align-self: center; }
-.botao-icone { width: 36px; height: 36px; border-radius: 999px; display: grid; place-items: center; background: rgba(255,255,255,.08); color: var(--hero-muted); }
+.topo .acoes { display: flex; gap: 8px; }
+.botao-icone { position: relative; width: 36px; height: 36px; border-radius: 999px; display: grid; place-items: center; background: rgba(255,255,255,.08); color: var(--hero-muted); }
+.botao-icone::after { content: ""; position: absolute; inset: -4px; } /* área de toque de 44px */
 .botao-icone svg { width: 20px; height: 20px; }
+.botao-icone[aria-pressed="true"] { color: var(--gold-fill); }
+/* o olho fecha de verdade: a pálpebra de cima desce até a de baixo */
+.olho .palpebra, .olho .iris, .olho .cilios { transform-origin: 12px 12px; transition: transform .22s ease, opacity .16s ease; }
+.olho { transition: transform .22s ease; }
+.olho.fechado { transform: translateY(-3px); } /* fechado, o desenho fica só na metade de baixo: recentraliza */
+.olho .cilios { opacity: 0; }
+.olho.fechado .palpebra { transform: scaleY(-1); }
+.olho.fechado .iris { transform: scaleY(0); opacity: 0; }
+.olho.fechado .cilios { opacity: 1; }
 main.conteudo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .abas {
   display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); background: var(--surface);

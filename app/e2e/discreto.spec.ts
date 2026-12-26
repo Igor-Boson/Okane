@@ -20,12 +20,10 @@ test('modo discreto troca todos os valores por R$ ••• e volta ao desligar'
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('pode')).toHaveText('R$ 563');
 
-  await page.getByRole('button', { name: 'Ajustes' }).click();
-  const interruptor = page.getByRole('switch', { name: 'Esconder valores' });
-  await expect(interruptor).toHaveAttribute('aria-checked', 'false');
-  await interruptor.click();
-  await expect(interruptor).toHaveAttribute('aria-checked', 'true');
-  await page.getByRole('button', { name: '‹ Voltar' }).click();
+  const olho = page.getByRole('button', { name: 'Esconder valores' });
+  await expect(olho).toHaveAttribute('aria-pressed', 'false');
+  await olho.click();
+  await expect(olho).toHaveAttribute('aria-pressed', 'true');
 
   await expect(page.getByTestId('pode')).toHaveText('R$ •••');
   await semValores(page);
@@ -45,8 +43,7 @@ test('modo discreto troca todos os valores por R$ ••• e volta ao desligar'
   await page.reload();
   await expect(page.getByTestId('pode')).toHaveText('R$ •••');
 
-  await page.getByRole('button', { name: 'Ajustes' }).click();
-  await page.getByRole('switch', { name: 'Esconder valores' }).click();
-  await page.getByRole('button', { name: '‹ Voltar' }).click();
+  await expect(olho).toHaveAttribute('aria-pressed', 'true');
+  await olho.click();
   await expect(page.getByTestId('pode')).toHaveText('R$ 563');
 });
