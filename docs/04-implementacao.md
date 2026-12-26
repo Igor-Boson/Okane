@@ -48,7 +48,7 @@
 | Texto livre: "uber 12,50" sem usar o teclado | Início |
 | Exportar planilha (CSV) e arquivo de backup | Ajustes |
 | **Conferência com o extrato do banco** (OFX/CSV) com % de completude (meta PR-3: 90%) | Gastos → "Conferir com o extrato" |
-| **Modo discreto:** troca todos os valores por "R$ •••" pra mostrar o app pra alguém (planilha e backup não mudam) | Ajustes → 🙈 Modo discreto |
+| **Modo discreto:** troca todos os valores por "R$ •••" pra mostrar o app pra alguém (planilha e backup não mudam) | Olho no topo da tela, ao lado da engrenagem |
 | **Compra no crédito:** "Pagou como? Débito ou Pix / 💳 Crédito" no cartão que sobe depois do registro (1 toque, só quando é crédito); soma da fatura aberta (compras + parcelas do plano) em Gastos; pagamento da fatura reconhecido no extrato. [Protótipo das 3 opções](https://claude.ai/artifact/8VG5xakHfcMKC5rSQmGhQm), escolhida a A | Início → registro; Gastos; Ajustes → 💳 Cartão |
 
 ---

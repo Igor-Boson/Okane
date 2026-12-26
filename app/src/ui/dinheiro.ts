@@ -3,7 +3,7 @@ import { estado } from '../dados/estado.svelte';
 
 /**
  * Formatação de dinheiro pras telas. Igual à do domínio, mas respeita o modo discreto
- * (Ajustes → "Esconder valores"): aí todo valor vira "R$ •••", sem sinal nem tamanho,
+ * (o olho no topo da tela): aí todo valor vira "R$ •••", sem sinal nem tamanho,
  * pra não dar pista. Exportações (arquivo, CSV) usam o domínio direto e não são afetadas.
  */
 export const ESCONDIDO = 'R$ •••';

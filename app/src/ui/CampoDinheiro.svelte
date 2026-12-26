@@ -27,7 +27,7 @@
   {#if escondendo() && valor}
     <!-- modo discreto: mostra ••• e não deixa editar (o valor guardado não muda) -->
     <button class="entrada escondido" type="button" {id} aria-label="{rotulo ?? 'Valor'}: escondido" style="width:{largura}"
-      onclick={() => ui.avisar('Valores escondidos. Pra editar, desligue o modo discreto em Ajustes.')}>•••</button>
+      onclick={() => ui.avisar('Valores escondidos. Pra editar, toque no olho lá em cima.')}>•••</button>
   {:else}
   <input
     class="entrada" {id} type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label={rotulo}
